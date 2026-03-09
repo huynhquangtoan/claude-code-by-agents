@@ -61,6 +61,7 @@ async function* executeAgentHttpRequest(
   requestAbortControllers: Map<string, AbortController>,
   sessionId?: string,
   claudeAuth?: ChatRequest['claudeAuth'],
+  claudeCompat?: ChatRequest['claudeCompat'],
   debugMode?: boolean,
 ): AsyncGenerator<StreamResponse> {
   let abortController: AbortController;
@@ -77,6 +78,7 @@ async function* executeAgentHttpRequest(
       requestId: requestId,
       workingDirectory: agent.workingDirectory,
       claudeAuth: claudeAuth,
+      claudeCompat: claudeCompat,
     };
 
     if (debugMode) {
@@ -87,7 +89,11 @@ async function* executeAgentHttpRequest(
           ...agentChatRequest.claudeAuth,
           accessToken: agentChatRequest.claudeAuth.accessToken ? `${agentChatRequest.claudeAuth.accessToken.substring(0, 10)}...` : undefined,
           refreshToken: agentChatRequest.claudeAuth.refreshToken ? `${agentChatRequest.claudeAuth.refreshToken.substring(0, 10)}...` : undefined
-        } : undefined
+        } : undefined,
+        claudeCompat: agentChatRequest.claudeCompat ? {
+          ...agentChatRequest.claudeCompat,
+          apiKey: agentChatRequest.claudeCompat.apiKey ? `${agentChatRequest.claudeCompat.apiKey.substring(0, 6)}...` : undefined,
+        } : undefined,
       });
     }
 
@@ -477,6 +483,7 @@ async function* executeClaudeCommand(
   allowedTools?: string[],
   workingDirectory?: string,
   claudeAuth?: ChatRequest['claudeAuth'],
+  claudeCompat?: ChatRequest['claudeCompat'],
   debugMode?: boolean,
 ): AsyncGenerator<StreamResponse> {
   let abortController: AbortController;
@@ -527,6 +534,21 @@ async function* executeClaudeCommand(
 
     // Apply auth environment to process.env temporarily
     const originalEnv: Record<string, string | undefined> = {};
+
+    // Claude compatibility API mode (API key + optional base URL)
+    if (claudeCompat?.enabled) {
+      originalEnv.ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
+      originalEnv.CLAUDE_API_KEY = process.env.CLAUDE_API_KEY;
+      originalEnv.ANTHROPIC_BASE_URL = process.env.ANTHROPIC_BASE_URL;
+
+      if (claudeCompat.apiKey) {
+        process.env.ANTHROPIC_API_KEY = claudeCompat.apiKey;
+        process.env.CLAUDE_API_KEY = claudeCompat.apiKey;
+      }
+      if (claudeCompat.baseUrl) {
+        process.env.ANTHROPIC_BASE_URL = claudeCompat.baseUrl;
+      }
+    }
     
     // Set CLAUDE_CODE_OAUTH_TOKEN if available and clear API key env vars
     if (claudeAuth?.accessToken) {
@@ -535,11 +557,15 @@ async function* executeClaudeCommand(
       originalEnv.CLAUDE_API_KEY = process.env.CLAUDE_API_KEY;
       
       process.env.CLAUDE_CODE_OAUTH_TOKEN = claudeAuth.accessToken;
-      delete process.env.ANTHROPIC_API_KEY;
-      delete process.env.CLAUDE_API_KEY;
+
+      // In OAuth mode without compat API, ensure API-key envs don't interfere
+      if (!claudeCompat?.enabled) {
+        delete process.env.ANTHROPIC_API_KEY;
+        delete process.env.CLAUDE_API_KEY;
+      }
       
       if (debugMode) {
-        console.log("[DEBUG] Set CLAUDE_CODE_OAUTH_TOKEN and cleared API key env vars");
+        console.log("[DEBUG] Set CLAUDE_CODE_OAUTH_TOKEN");
         console.log("[DEBUG] OAuth token length:", claudeAuth.accessToken.length);
       }
     }
@@ -702,6 +728,7 @@ export async function handleChatRequest(
                 requestAbortControllers,
                 chatRequest.sessionId,
                 chatRequest.claudeAuth,
+                chatRequest.claudeCompat,
                 debugMode,
               );
             } else {
@@ -739,6 +766,7 @@ export async function handleChatRequest(
             chatRequest.allowedTools,
             chatRequest.workingDirectory,
             chatRequest.claudeAuth,
+            chatRequest.claudeCompat,
             debugMode,
           );
         }

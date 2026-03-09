@@ -10,8 +10,15 @@ export interface Agent {
   isOrchestrator?: boolean;
 }
 
+export interface ClaudeCompatConfig {
+  enabled: boolean;
+  baseUrl: string;
+  apiKey: string;
+}
+
 export interface AgentSystemConfig {
   agents: Agent[];
+  claudeCompat: ClaudeCompatConfig;
 }
 
 const DEFAULT_AGENTS: Agent[] = [
@@ -28,6 +35,11 @@ const DEFAULT_AGENTS: Agent[] = [
 
 const DEFAULT_CONFIG: AgentSystemConfig = {
   agents: DEFAULT_AGENTS,
+  claudeCompat: {
+    enabled: false,
+    baseUrl: "",
+    apiKey: "",
+  },
 };
 
 const STORAGE_KEY = "agent-system-config";
@@ -75,8 +87,13 @@ export function useAgentConfig() {
         const existingAgentIds = new Set(parsedConfig.agents?.map((a: Agent) => a.id) || []);
         const newDefaultAgents = DEFAULT_CONFIG.agents.filter(agent => !existingAgentIds.has(agent.id));
         
-        const mergedConfig = {
-          agents: [...(parsedConfig.agents || []), ...newDefaultAgents]
+        const mergedConfig: AgentSystemConfig = {
+          agents: [...(parsedConfig.agents || []), ...newDefaultAgents],
+          claudeCompat: {
+            enabled: !!parsedConfig.claudeCompat?.enabled,
+            baseUrl: parsedConfig.claudeCompat?.baseUrl || "",
+            apiKey: parsedConfig.claudeCompat?.apiKey || "",
+          }
         };
         console.log("🔀 Merged config:", mergedConfig);
         setConfig(mergedConfig);
@@ -240,6 +257,15 @@ export function useAgentConfig() {
     }
   };
 
+  const updateClaudeCompat = (updates: Partial<ClaudeCompatConfig>) => {
+    updateConfig({
+      claudeCompat: {
+        ...config.claudeCompat,
+        ...updates,
+      },
+    });
+  };
+
   const getAgentById = (id: string): Agent | undefined => {
     return config.agents.find(agent => agent.id === id);
   };
@@ -256,6 +282,7 @@ export function useAgentConfig() {
     config,
     agents: config.agents, // Add this for compatibility
     updateConfig,
+    updateClaudeCompat,
     addAgent,
     updateAgent,
     removeAgent,

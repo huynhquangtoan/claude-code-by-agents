@@ -27,6 +27,22 @@ export interface ProviderChatRequest {
   workingDirectory?: string;
   images?: ProviderImage[];
   context?: ProviderContext[];
+  claudeAuth?: {
+    accessToken: string;
+    refreshToken: string;
+    expiresAt: number;
+    userId: string;
+    subscriptionType: string;
+    account: {
+      email_address: string;
+      uuid: string;
+    };
+  };
+  claudeCompat?: {
+    enabled: boolean;
+    baseUrl?: string;
+    apiKey?: string;
+  };
 }
 
 export interface ProviderImage {

@@ -66,10 +66,21 @@ export class ClaudeCodeProvider implements AgentProvider {
       let executableArgs: string[] = [];
       
       try {
-        // Write credentials file first
-        await writeClaudeCredentialsFile();
+        // Write credentials file first (OAuth if provided)
+        await writeClaudeCredentialsFile(request.claudeAuth);
+
+        // If Claude-compatible API key mode is enabled, set env vars for Claude Code SDK
+        if (request.claudeCompat?.enabled) {
+          if (request.claudeCompat.apiKey) {
+            authEnv.ANTHROPIC_API_KEY = request.claudeCompat.apiKey;
+            authEnv.CLAUDE_API_KEY = request.claudeCompat.apiKey;
+          }
+          if (request.claudeCompat.baseUrl) {
+            authEnv.ANTHROPIC_BASE_URL = request.claudeCompat.baseUrl;
+          }
+        }
         
-        // Prepare auth environment
+        // Prepare auth environment (OAuth preload)
         const authEnvironment = await prepareClaudeAuthEnvironment();
         authEnv = authEnvironment.env;
         executableArgs = authEnvironment.executableArgs;

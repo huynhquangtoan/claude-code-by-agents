@@ -11,7 +11,7 @@ interface SettingsModalProps {
 
 export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const { theme, toggleTheme } = useTheme();
-  const { config, resetConfig, addAgent, updateAgent, removeAgent, isInitialized } = useAgentConfig();
+  const { config, resetConfig, addAgent, updateAgent, removeAgent, updateClaudeCompat, isInitialized } = useAgentConfig();
   
   // Local state for modal management
   const [editingAgent, setEditingAgent] = useState<Agent | null>(null);
@@ -161,6 +161,96 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               </p>
             </div>
             <ThemeToggle theme={theme} onToggle={toggleTheme} />
+          </div>
+        </div>
+
+        {/* Claude Code Compatibility (API Key Mode) */}
+        <div style={{ marginBottom: "24px" }}>
+          <h3 
+            style={{
+              fontSize: "16px",
+              fontWeight: 600,
+              margin: "0 0 12px 0",
+              color: "var(--claude-text-primary)"
+            }}
+          >
+            Claude Code Compatibility
+          </h3>
+
+          <div
+            style={{
+              padding: "12px",
+              borderRadius: "8px",
+              border: "1px solid var(--claude-border)",
+              background: "var(--claude-message-bg)",
+              marginBottom: "12px",
+            }}
+          >
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                fontSize: "13px",
+                color: "var(--claude-text-primary)",
+                cursor: "pointer",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={!!config.claudeCompat?.enabled}
+                onChange={(e) => updateClaudeCompat({ enabled: e.target.checked })}
+              />
+              Enable API key mode (instead of Claude subscription OAuth)
+            </label>
+
+            <p style={{ fontSize: "11px", color: "var(--claude-text-muted)", margin: "8px 0 0 0" }}>
+              Use this when connecting to Claude-compatible endpoints that require API key + optional custom base URL.
+            </p>
+          </div>
+
+          <div style={{ marginBottom: "12px" }}>
+            <label style={{ display: "block", fontSize: "12px", fontWeight: 500, color: "var(--claude-text-primary)", marginBottom: "6px" }}>
+              Base URL (optional)
+            </label>
+            <input
+              type="url"
+              value={config.claudeCompat?.baseUrl || ""}
+              onChange={(e) => updateClaudeCompat({ baseUrl: e.target.value })}
+              placeholder="https://api.anthropic.com"
+              style={{
+                width: "100%",
+                padding: "8px 12px",
+                borderRadius: "6px",
+                border: "1px solid var(--claude-border)",
+                background: "var(--claude-input-bg)",
+                color: "var(--claude-text-primary)",
+                fontSize: "13px",
+                fontFamily: "'SF Mono', Monaco, 'Cascadia Code', monospace"
+              }}
+            />
+          </div>
+
+          <div>
+            <label style={{ display: "block", fontSize: "12px", fontWeight: 500, color: "var(--claude-text-primary)", marginBottom: "6px" }}>
+              API Key
+            </label>
+            <input
+              type="password"
+              value={config.claudeCompat?.apiKey || ""}
+              onChange={(e) => updateClaudeCompat({ apiKey: e.target.value })}
+              placeholder="sk-ant-..."
+              style={{
+                width: "100%",
+                padding: "8px 12px",
+                borderRadius: "6px",
+                border: "1px solid var(--claude-border)",
+                background: "var(--claude-input-bg)",
+                color: "var(--claude-text-primary)",
+                fontSize: "13px",
+                fontFamily: "'SF Mono', Monaco, 'Cascadia Code', monospace"
+              }}
+            />
           </div>
         </div>
 

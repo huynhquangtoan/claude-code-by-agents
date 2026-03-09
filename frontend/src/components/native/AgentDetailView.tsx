@@ -331,6 +331,11 @@ export function AgentDetailView({
           subscriptionType: claudeSession.subscriptionType,
           account: claudeSession.account
         } : undefined,
+        claudeCompat: config.claudeCompat?.enabled ? {
+          enabled: true,
+          baseUrl: config.claudeCompat.baseUrl,
+          apiKey: config.claudeCompat.apiKey,
+        } : undefined,
         availableAgents: config.agents.map(agent => ({
           id: agent.id,
           name: agent.name,
@@ -493,6 +498,11 @@ export function AgentDetailView({
           userId: claudeSession.userId,
           subscriptionType: claudeSession.subscriptionType,
           account: claudeSession.account
+        } : undefined,
+        claudeCompat: config.claudeCompat?.enabled ? {
+          enabled: true,
+          baseUrl: config.claudeCompat.baseUrl,
+          apiKey: config.claudeCompat.apiKey,
         } : undefined,
         availableAgents: config.agents.map(agent => ({
           id: agent.id,

@@ -21,6 +21,11 @@ export interface ChatRequest {
       uuid: string;
     };
   };
+  claudeCompat?: {
+    enabled: boolean;
+    baseUrl?: string;
+    apiKey?: string;
+  };
   availableAgents?: Array<{
     id: string;
     name: string;

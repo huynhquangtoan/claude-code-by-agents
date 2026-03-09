@@ -12,8 +12,9 @@ export interface AgentConfiguration {
   workingDirectory?: string;
   isOrchestrator?: boolean;
   config?: {
-    apiKey?: string; // For OpenAI
+    apiKey?: string; // For OpenAI / Anthropic-compatible
     claudePath?: string; // For Claude Code
+    baseUrl?: string; // For Anthropic-compatible endpoints
     temperature?: number;
     maxTokens?: number;
   };

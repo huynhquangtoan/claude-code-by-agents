@@ -17,6 +17,7 @@ https://github.com/user-attachments/assets/0b4e6709-d9b9-4676-85e0-aec8e15fd097
 - **Multi-agent workflows**: Automatic task decomposition and coordination  
 - **Local + Remote agents**: Mix local agents and remote machines (Mac Mini browser agent, cloud instances, etc.)
 - **No API key required**: Uses your Claude subscription via Claude CLI authentication  
+- **Claude-compatible API key mode**: Optional base URL + API key support for compatibility endpoints
 - **Multi-agent orchestration**: Intelligent task coordination between specialized agents
 - **Custom API support**: Configure your own endpoint in Settings for private deployment
 - **Dynamic agents**: Add/remove agents via web UI
@@ -124,7 +125,13 @@ cd path/to/agent2 && deno task dev --port 8082   # Local agent
    - OAuth tokens managed securely by Claude CLI
    - All requests billed to your Claude subscription
 
-2. **Add Agents** (local or remote):
+2. **Claude Code Compatibility (optional)**:
+   - Enable **API key mode** in Settings → Claude Code Compatibility
+   - Set **Base URL** (optional) for Claude-compatible endpoints
+   - Set **API Key**
+   - When enabled, requests use API-key authentication instead of subscription OAuth
+
+3. **Add Agents** (local or remote):
    - Name: `API Backend Agent`
    - Description: `Handles backend API development`
    - Working Directory: `/path/to/backend`
